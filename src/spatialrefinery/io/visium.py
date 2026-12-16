@@ -573,7 +573,7 @@ def visium_to_spatialdata(
         writes the store without `nucleus_boundaries` and `table`.
     template_adata_path : str | Path | None, optional
         `.h5ad` whose `var` becomes the gene panel of the nucleus `table`. Default is the multi-tissue panel,
-        :data:`DEFAULT_TEMPLATE_ADATA`. Unused without `nucleus_geojson`.
+        `DEFAULT_TEMPLATE_ADATA`. Unused without `nucleus_geojson`.
     overwrite : bool, optional
         Replace an existing store. Without it an existing store is returned untouched. Default `False`.
 
@@ -588,17 +588,17 @@ def visium_to_spatialdata(
         If the counts matrix, scale factors or tissue positions are missing, or there is no tissue image.
     ValueError
         If an in-tissue spot lies outside the tissue image, the tissue image has no pyramid level near
-        :data:`TISSUE_THUMBNAIL_WIDTH` px wide, the spot table is all zeros, no nucleus falls inside any spot,
+        `TISSUE_THUMBNAIL_WIDTH` px wide, the spot table is all zeros, no nucleus falls inside any spot,
         or `nucleus_geojson` is given without a `template_adata_path`.
 
     Notes
     -----
     A protein-capture bundle keeps its antibodies in `spots_table.obsm["protein_expression"]`, not in `var`;
-    see :func:`spatialrefinery.core.utils.split_feature_types`.
+    see `spatialrefinery.core.utils.split_feature_types`.
 
-    Tissue contours come from :func:`spatialrefinery.core.utils.segment_tissue`, which reads only the pyramid
-    level nearest :data:`TISSUE_THUMBNAIL_WIDTH` px wide. A raw 10x `.tif`/`.btf` is single-level, so it is
-    rejected up front (see :func:`_require_segmentable_pyramid`): convert it with `convert_to_ometiff` first and
+    Tissue contours come from `spatialrefinery.core.utils.segment_tissue`, which reads only the pyramid
+    level nearest `TISSUE_THUMBNAIL_WIDTH` px wide. A raw 10x `.tif`/`.btf` is single-level, so it is
+    rejected up front (see `_require_segmentable_pyramid`): convert it with `convert_to_ometiff` first and
     the resulting `*_tissue_image.ome.tif` is picked up automatically.
     """
     import anndata as ad
