@@ -22,7 +22,7 @@ import tarfile
 import zipfile
 from collections.abc import Iterable, Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import urlparse, urlunparse
 
 import numpy as np
@@ -745,11 +745,20 @@ def split_feature_types(table: AnnData, *, protein_type: str, metric: str) -> An
     if "feature_types" not in table.var.columns:
         return table
 
+    from scipy import sparse
+
     feature_types = table.var["feature_types"]
     protein_mask = (feature_types == protein_type).to_numpy()
-    # `to_df()` densifies and carries `obs_names` as the index and `var_names` as the columns, so the
-    # antibody names ride along without being rebuilt by hand.
-    proteins = table[:, protein_mask].to_df()
+    # Densified explicitly rather than through `to_df()`: from anndata 0.14 `to_df()` keeps a sparse `X` as
+    # `pandas.SparseArray` columns, which anndata's own zarr writer then refuses to serialise. The antibody
+    # sub-panel is a few dozen columns, so the dense frame is small.
+    protein_table = table[:, protein_mask]
+    protein_x = cast("Any", protein_table.X)
+    proteins = pd.DataFrame(
+        protein_x.toarray() if sparse.issparse(protein_x) else np.asarray(protein_x),
+        index=protein_table.obs_names,
+        columns=protein_table.var_names,
+    )
     gene_ids = table.var["gene_ids"].to_numpy()[protein_mask].tolist()
 
     # `.copy()`, not the view: an AnnData view rejects new `obsm` entries and `SpatialData.write`

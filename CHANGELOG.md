@@ -52,6 +52,10 @@ and this project adheres to [Semantic Versioning][].
 
 ### Fixed
 
+- `spatialrefinery.core.utils.split_feature_types`: from anndata 0.14, `AnnData.to_df()` keeps a sparse `X` as
+  `pandas.SparseArray` columns, which anndata's zarr writer cannot serialise, so writing any Xenium or Visium store
+  with an antibody sub-panel raised `IORegistryError`. `obsm["protein_expression"]` is now built as a dense
+  DataFrame directly.
 - `scripts/xenium_to_zarr.py`: a missing biospecimen directory now exits non-zero instead of printing and
   returning 0. A stale `.zarr` left by an interrupted run is cleared before converting. `--spot-sizes`,
   `--overlap`, `--keep-zarr` and `--overwrite` replace the hard-coded values, `--values` is restricted to

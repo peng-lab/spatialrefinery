@@ -18,6 +18,7 @@ import io
 import json
 import tarfile
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -493,7 +494,7 @@ def test_visium_to_spatialdata_writes_one_global_pixel_frame(tmp_path) -> None:
     spots_table = sdata["spots_table"]
     assert spots_table.var_names.to_list() == GENES
     # The antibody is `CD4`, not the reader's `CD4-1`, so it still matches the gene of the same name.
-    assert spots_table.obsm["protein_expression"].columns.to_list() == ["CD4"]
+    assert cast("pd.DataFrame", spots_table.obsm["protein_expression"]).columns.to_list() == ["CD4"]
     assert spots_table.uns["protein_expression"]["names"] == ["CD4"]
     assert spots_table.uns["protein_expression"]["metric"] == "UMI_COUNTS"
     assert spots_table.uns["spatialdata_attrs"]["region"] == "spots"
@@ -501,7 +502,7 @@ def test_visium_to_spatialdata_writes_one_global_pixel_frame(tmp_path) -> None:
     # The nucleus table is all zeros over the template panel and says which spot each nucleus is in.
     table = sdata["table"]
     assert table.var_names.to_list() == ["G1", "G2", "G3", "G4", "G5"]
-    assert table.X.max() == 0
+    assert cast("Any", table.X).max() == 0
     assert table.uns["spatialdata_attrs"]["region"] == "nucleus_boundaries"
     spot_of_nucleus = table.obs["spot_id"].tolist()
     assert spot_of_nucleus[1] is pd.NA  # the one in the gap

@@ -643,7 +643,7 @@ def xenium_to_spatialdata(
                 # `he_image` and `tissue_contours` on two different transforms.
                 if file_paths["alignment_file_path"] is not None:
                     alignment = read_xenium_alignment(str(file_paths["alignment_file_path"]))
-                    transform = Affine(alignment, input_axes=("x", "y"), output_axes=("x", "y"))
+                    transform: Affine | Identity = Affine(alignment, input_axes=("x", "y"), output_axes=("x", "y"))
                 else:
                     logger.warning(
                         "No alignment file found next to %s; H&E image and tissue contours "

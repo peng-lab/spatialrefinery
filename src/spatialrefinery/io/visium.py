@@ -507,7 +507,7 @@ def assign_cells_to_spots(
     spot_xy: np.ndarray,
     spot_ids: np.ndarray,
     radius: float,
-) -> np.ndarray:
+) -> pd.arrays.IntegerArray:
     """Give each cell the id of the spot whose disk contains it, or `<NA>` when it is in no disk.
 
     Visium spots are :data:`SPOT_DIAMETER_UM` wide on a :data:`SPOT_PITCH_UM` pitch, so they never overlap and a
