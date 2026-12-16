@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning][].
 
 ### Fixed
 
+- `spatialrefinery.io.xenium`: a Xenium panel with antibodies failed to write under anndata >= 0.14, whose
+  `AnnData.to_df()` turns the sparse cell matrix into `pd.SparseDtype` columns that anndata's zarr writer rejects
+  (`IORegistryError` on `obsm/protein_expression`). The protein frame is now densified explicitly, as `to_df()` did
+  before 0.14.
+- Type annotations for the stricter spatialdata 0.9 / anndata 0.14 stubs in `xenium_to_spatialdata` and
+  `tests/sanity_check_spatialdata.py`, so `mypy` passes again; no behaviour change.
 - `scripts/xenium_to_zarr.py`: a missing biospecimen directory now exits non-zero instead of printing and
   returning 0. A stale `.zarr` left by an interrupted run is cleared before converting. `--spot-sizes`,
   `--overlap`, `--keep-zarr` and `--overwrite` replace the hard-coded values, `--values` is restricted to

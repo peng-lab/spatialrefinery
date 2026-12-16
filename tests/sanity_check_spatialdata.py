@@ -35,6 +35,7 @@ import sys
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import spatialdata as sd
@@ -143,7 +144,10 @@ class SpatialDataSanityChecker:
     def global_components(self, name: str) -> list[BaseTransformation]:
         """Leaf transformations mapping element `name` into `global`."""
         element = self.sdata[name]
-        return flatten_transformation(get_transformation(element, to_coordinate_system=GLOBAL_CS))
+        # With `to_coordinate_system` set and `get_all` unset, spatialdata returns one transformation.
+        return flatten_transformation(
+            cast("BaseTransformation", get_transformation(element, to_coordinate_system=GLOBAL_CS))
+        )
 
     def run(self) -> list[CheckResult]:
         results = [
@@ -185,7 +189,8 @@ class SpatialDataSanityChecker:
                     problems.append(f"{key}={attrs[key]!r} but the store has no he_image (expected None)")
             else:
                 try:
-                    value = float(attrs[key])
+                    # A JSON value: anything but a number or numeric string raises and is reported.
+                    value = float(cast("Any", attrs[key]))
                 except (TypeError, ValueError):
                     problems.append(f"{key}={attrs[key]!r} (not numeric)")
                     continue
@@ -235,7 +240,9 @@ class SpatialDataSanityChecker:
         if GLOBAL_CS not in self.sdata.coordinate_systems:
             problems.append(f"'{GLOBAL_CS}' not in coordinate systems {self.sdata.coordinate_systems}")
         for name in self.element_kinds():
-            if GLOBAL_CS not in get_transformation(self.sdata[name], get_all=True):
+            if GLOBAL_CS not in cast(
+                "dict[str, BaseTransformation]", get_transformation(self.sdata[name], get_all=True)
+            ):
                 problems.append(f"{name} has no transformation to '{GLOBAL_CS}'")
         return CheckResult(
             "global_coordinate_system", not problems, "; ".join(problems) or "all elements map to global"
@@ -245,7 +252,9 @@ class SpatialDataSanityChecker:
         allowed = {"images": (Identity, Affine), "shapes": (Identity, Affine, Scale)}
         problems, seen = [], []
         for name, kind in self.element_kinds().items():
-            if GLOBAL_CS not in get_transformation(self.sdata[name], get_all=True):
+            if GLOBAL_CS not in cast(
+                "dict[str, BaseTransformation]", get_transformation(self.sdata[name], get_all=True)
+            ):
                 continue  # reported by check_global_cs
             components = self.global_components(name)
             seen.append(f"{name}:{'+'.join(type(c).__name__ for c in components)}")
@@ -309,7 +318,7 @@ class SpatialDataSanityChecker:
                     problems.append(f"n_obs {table.n_obs} != {len(shapes)} shapes in '{regions[0]}'")
                 elif set(table.obs[instance_key].astype(str)) != set(shapes.index.astype(str)):
                     problems.append(f"obs['{instance_key}'] does not match '{regions[0]}' index")
-            if self.profile.zero_table and name == "table" and table.X is not None and table.X.max() != 0:
+            if self.profile.zero_table and name == "table" and table.X is not None and cast("Any", table.X).max() != 0:
                 problems.append("table.X is not all zeros (expected mock template)")
 
             results.append(

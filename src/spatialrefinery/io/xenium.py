@@ -24,7 +24,7 @@ import pandas as pd
 import spatialdata as sd
 from PIL import Image
 from spatialdata.models import ShapesModel, TableModel
-from spatialdata.transformations import Identity, Scale, get_transformation, set_transformation
+from spatialdata.transformations import BaseTransformation, Identity, Scale, get_transformation, set_transformation
 from spatialdata.transformations.transformations import Affine
 from spatialdata_io import xenium, xenium_aligned_image
 
@@ -173,9 +173,16 @@ def _split_feature_types(table: AnnData) -> AnnData:
 
     feature_types = table.var["feature_types"]
     protein_mask = (feature_types == "Protein Expression").to_numpy()
-    # `to_df()` densifies and carries `obs_names` as the index and `var_names` as the columns, so the
-    # antibody names ride along without being rebuilt by hand.
-    proteins = table[:, protein_mask].to_df()
+    # Densified by hand rather than with `to_df()`: from anndata 0.14 `to_df()` turns a sparse `X` (as
+    # Xenium's is) into `pd.SparseDtype` columns, which anndata's own zarr writer cannot serialise. The
+    # frame is n_cells x n_proteins, so densifying it is cheap. `Any`: anndata types `X` as a union of
+    # every backend, but the `spatialdata_io.xenium` table is in memory, a scipy sparse matrix or ndarray.
+    protein_x: Any = table[:, protein_mask].X
+    proteins = pd.DataFrame(
+        protein_x.toarray() if hasattr(protein_x, "toarray") else np.asarray(protein_x),
+        index=table.obs_names,
+        columns=table.var_names[protein_mask],
+    )
     gene_ids = table.var["gene_ids"].to_numpy()[protein_mask].tolist()
 
     # `.copy()`, not the view: an AnnData view rejects new `obsm` entries and `SpatialData.write`
@@ -708,6 +715,7 @@ def xenium_to_spatialdata(
                 # otherwise build its own transform with a raw `pd.read_csv`,
                 # which mis-reads keypoint-format alignment files -- leaving
                 # `he_image` and `tissue_contours` on two different transforms.
+                transform: BaseTransformation
                 if file_paths["alignment_file_path"] is not None:
                     alignment = read_xenium_alignment(str(file_paths["alignment_file_path"]))
                     transform = Affine(alignment, input_axes=("x", "y"), output_axes=("x", "y"))
