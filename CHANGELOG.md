@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning][].
 - `spatialrefinery.io.xenium.xenium_to_spatialdata_zip`: the zip is written uncompressed (`ZIP_STORED`), as the
   segmentation store's zip already was, instead of deflated by `shutil.make_archive`. Zarr chunks and parquet are
   already compressed, so deflating only cost CPU time.
+- Tooling synced with cookiecutter-scverse: biome 2.6.10, pyproject-fmt 2.31.4, ruff 0.17.6 and zizmor 1.33.1
+  pre-commit hooks; the sdist no longer ships `docs/` and `tests/` (the wheel is unchanged); `.gitattributes` pins LF
+  line endings. Biome's new Markdown formatter is disabled so Markdown stays as written, and pyproject-fmt's
+  generated Python classifiers are capped at 3.14, the newest version the test matrix covers.
 
 ### Fixed
 

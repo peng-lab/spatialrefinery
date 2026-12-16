@@ -95,12 +95,21 @@ typecheck = [
 ]
 
 [tool.hatch]
+build.targets.sdist.exclude = [ "/docs", "/tests" ]
 envs.default.installer = "uv"
 envs.default.dependency-groups = [ "dev" ]
 envs.docs.scripts.build = "sphinx-build -M html docs docs/_build -W {args}"
 envs.docs.scripts.clean = "git clean -fdX -- {args:docs}"
 envs.docs.scripts.open = "python -m webbrowser -t docs/_build/html/index.html"
 envs.docs.dependency-groups = [ "doc" ]
+envs.hatch-check-code.dependencies = [ "prek" ]
+envs.hatch-check-code.scripts.lint-check = "echo 'try `hatch check code --fix`'; false"
+envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-group=typecheck"
+envs.hatch-check-fmt.dependencies = [ "prek" ]
+envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
+envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
+envs.hatch-check-types.scripts.check = [ "mypy" ]
+envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
 envs.hatch-test.matrix = [
   # Test the lowest and highest supported Python versions with normal deps
   { deps = [ "stable" ], python = [ "3.12", "3.14" ] },
@@ -113,14 +122,6 @@ envs.hatch-test.overrides.matrix.deps.env-vars = [
   { value = "allow", key = "UV_PRERELEASE", if = [ "pre" ] },
 ]
 envs.hatch-test.dependency-groups = [ "dev", "test" ]
-envs.hatch-check-fmt.dependencies = [ "prek" ]
-envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
-envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
-envs.hatch-check-code.dependencies = [ "prek" ]
-envs.hatch-check-code.scripts.lint-check = "echo 'try `hatch check code --fix`'; false"
-envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-group=typecheck"
-envs.hatch-check-types.scripts.check = [ "mypy" ]
-envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
 
 [tool.ruff]
 line-length = 120
@@ -160,6 +161,10 @@ lint.per-file-ignores."docs/*" = [ "I" ]
 lint.per-file-ignores."tests/*" = [ "D" ]
 lint.pydocstyle.convention = "numpy"
 
+[tool.pyproject-fmt]
+# Upper bound for generated classifiers; keep in step with the newest Python in envs.hatch-test.matrix.
+max_supported_python = "3.14"
+
 [tool.mypy]
 files = [ "src", "tests" ]
 
@@ -191,11 +196,11 @@ ini_options.addopts = [
 ]
 
 [tool.coverage]
+run.source = [ "spatialrefinery" ]
 run.omit = [
   "**/test_*.py",
 ]
 run.patch = [ "subprocess" ]
-run.source = [ "spatialrefinery" ]
 
 [tool.cruft]
 skip = [
@@ -204,6 +209,7 @@ skip = [
   "src/**/__init__.py",
   "src/**/basic.py",
   "docs/api.md",
+  "docs/api",
   "docs/changelog.md",
   "docs/references.bib",
   "docs/references.md",
