@@ -98,4 +98,5 @@ api.md
 citation.md
 changelog.md
 references.md
+releasing.md
 ```

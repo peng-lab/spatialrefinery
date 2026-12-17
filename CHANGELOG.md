@@ -10,8 +10,17 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+## [0.0.1rc1] - 2026-12-17
+
+First pre-release on PyPI (`pip install --pre spatialrefinery`).
+
 ### Added
 
+- Publishing to PyPI: `.github/workflows/release.yaml` builds once and uploads with trusted publishing, to PyPI when a
+  GitHub release is published and to TestPyPI when the workflow is run by hand, as a dry run. `docs/releasing.md` is
+  the step-by-step release checklist, and `docs/installation.md` now leads with the PyPI install.
+- Package metadata: SPDX `license = "BSD-3-Clause"` with `license-files` (PEP 639) in place of the license
+  classifier, plus `Development Status :: 3 - Alpha` and a changelog URL.
 - `spatialrefinery.io.visium.visium_to_spatialdata` (and `visium_to_spatialdata_zip`, `VisiumConverter`,
   `scripts/visium_to_zarr.py`): convert an extracted Visium / CytAssist bundle to one SpatialData zarr in a single
   `global` frame in H&E pixels (every element on an Identity transform; the pixel size is in `source_he_mpp`), laid out
@@ -193,3 +202,6 @@ and this project adheres to [Semantic Versioning][].
   single value, or an `(x, y)` pair, in micrometres) for a source that
   genuinely carries none; `scripts/convert_to_ometiff.py` exposes it as
   `--mpp`.
+
+[unreleased]: https://github.com/peng-lab/spatialrefinery/compare/v0.0.1rc1...HEAD
+[0.0.1rc1]: https://github.com/peng-lab/spatialrefinery/releases/tag/v0.0.1rc1
