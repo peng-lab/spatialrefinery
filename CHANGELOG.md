@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning][].
 
 ## [Unreleased]
 
+### Added
+
+- A PyPI version badge in `README.md`, linking to the project page on PyPI.
+
 ## [0.0.1rc1] - 2026-12-17
 
 First pre-release on PyPI (`pip install --pre spatialrefinery`).

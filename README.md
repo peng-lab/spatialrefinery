@@ -3,10 +3,12 @@
 [![Tests][badge-tests]][tests]
 [![Documentation][badge-docs]][documentation]
 [![Coverage][badge-coverage]][coverage]
+[![PyPI][badge-pypi]][pypi]
 
 [badge-tests]: https://img.shields.io/github/actions/workflow/status/peng-lab/spatialrefinery/test.yaml?branch=main
 [badge-docs]: https://app.readthedocs.org/projects/spatialrefinery/badge/
 [badge-coverage]: https://codecov.io/github/peng-lab/spatialrefinery/branch/main/graph/badge.svg
+[badge-pypi]: https://img.shields.io/pypi/v/spatialrefinery
 
 A toolkit for turning raw spatial-omics vendor outputs into analysis-ready data: 10x Genomics Xenium bundles become
 [SpatialData][] zarr stores, whole-slide/microscopy images become pyramidal OME-TIFF, and H&E slides can be segmented
