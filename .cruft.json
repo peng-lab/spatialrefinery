@@ -11,7 +11,7 @@
       "author_email": "rushin.gindra@helmholtz-munich.de",
       "github_user": "peng-lab",
       "github_repo": "spatialrefinery",
-      "license": "MIT License",
+      "license": "BSD 3-Clause License",
       "ide_integration": false,
       "issue_categorization": "issue types",
       "_copy_without_render": [

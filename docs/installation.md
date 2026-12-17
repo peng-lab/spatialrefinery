@@ -3,9 +3,35 @@
 You need Python 3.12 or newer. We recommend managing dependencies in a project-specific virtual environment using
 [uv](https://github.com/astral-sh/uv), to avoid dependency conflicts with the rest of your system.
 
+## Install from PyPI
+
+`spatialrefinery` is currently published as a pre-release (`0.0.1rc1`), so your installer has to be told to accept
+pre-releases:
+
+::::{tab-set}
+:::{tab-item} uv
+:sync: uv
+
+```bash
+uv add --prerelease=allow spatialrefinery
+```
+
+:::
+:::{tab-item} pip
+:sync: pip
+
+```bash
+pip install --pre spatialrefinery
+```
+
+:::
+::::
+
+Pinning the version (`spatialrefinery==0.0.1rc1`) works too, without the pre-release flag.
+
 ## Development install
 
-`spatialrefinery` is not yet published to PyPI. Install the latest development version directly from GitHub:
+To get the latest development version, install directly from GitHub:
 
 ::::{tab-set}
 :::{tab-item} uv
@@ -32,7 +58,7 @@ Reading Zeiss CZI images (via [bioio](https://github.com/bioio-devs/bioio)) is a
 pulls in additional native dependencies:
 
 ```bash
-pip install "spatialrefinery[czi] @ git+https://github.com/peng-lab/spatialrefinery.git"
+pip install --pre "spatialrefinery[czi]"
 ```
 
 Without the `czi` extra, {py:obj}`~spatialrefinery.convert_to_ometiff` still handles every other registered format
@@ -47,7 +73,7 @@ Nucleus segmentation on H&E whole-slide images needs the `segmentation` extra, w
 [InstanSeg](https://github.com/instanseg/instanseg) (`instanseg-torch`) plus `rasterio`, `geojson` and `tiffslide`:
 
 ```bash
-pip install "spatialrefinery[segmentation] @ git+https://github.com/peng-lab/spatialrefinery.git"
+pip install --pre "spatialrefinery[segmentation]"
 ```
 
 It is kept optional because `instanseg-torch` brings torch and therefore multi-GB CUDA wheels, which most

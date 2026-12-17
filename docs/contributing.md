@@ -239,6 +239,8 @@ This means that local testing via hatch and remote testing on CI tests against t
 
 ## Publishing a release
 
+The full step-by-step checklist, including the TestPyPI dry run, is in [Releasing](releasing.md).
+
 ### Updating the version number
 
 Before making a release, you need to update the version number in the `pyproject.toml` file.
